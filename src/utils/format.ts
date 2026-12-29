@@ -90,3 +90,12 @@ export function isValidNicknameInput(raw: string): boolean {
   const cleaned = raw.trim().replace(/^@+/, '').replace(/\s+/g, '_');
   return /^[\p{L}\p{N}_.-]{2,28}$/u.test(cleaned);
 }
+
+export function isSafeMediaUrl(url: string | null | undefined): boolean {
+  if (!url || typeof url !== 'string') return false;
+  return (
+    url.startsWith('/api/media/uploads/') ||
+    url.startsWith('/src/assets/') ||
+    url.startsWith('blob:')
+  );
+}

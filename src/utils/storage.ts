@@ -5,13 +5,39 @@ const KEYS = {
   deleteTokens: 'kadr_delete_tokens',
 } as const;
 
-function readJson<T>(key: string, fallback: T): T {
+function readStringArray(key: string): string[] {
   try {
     const raw = window.localStorage.getItem(key);
-    if (!raw) return fallback;
-    return JSON.parse(raw) as T;
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item): item is string => typeof item === 'string');
   } catch {
-    return fallback;
+    return [];
+  }
+}
+
+function readTokenMap(key: string): Record<string, string> {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const safeMap: Record<string, string> = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (
+        k !== '__proto__' &&
+        k !== 'constructor' &&
+        k !== 'prototype' &&
+        typeof v === 'string' &&
+        /^[a-f0-9]{48}$/i.test(v)
+      ) {
+        safeMap[k] = v;
+      }
+    }
+    return safeMap;
+  } catch {
+    return {};
   }
 }
 
@@ -43,7 +69,7 @@ export function setSavedNickname(nickname: string): void {
 }
 
 export function getLikedVideoIds(): Set<string> {
-  return new Set(readJson<string[]>(KEYS.likes, []));
+  return new Set(readStringArray(KEYS.likes));
 }
 
 export function saveLikedVideoIds(ids: Set<string>): void {
@@ -51,7 +77,7 @@ export function saveLikedVideoIds(ids: Set<string>): void {
 }
 
 export function getSavedVideoIds(): Set<string> {
-  return new Set(readJson<string[]>(KEYS.saved, []));
+  return new Set(readStringArray(KEYS.saved));
 }
 
 export function saveSavedVideoIds(ids: Set<string>): void {
@@ -59,7 +85,7 @@ export function saveSavedVideoIds(ids: Set<string>): void {
 }
 
 export function getDeleteTokens(): Record<string, string> {
-  return readJson<Record<string, string>>(KEYS.deleteTokens, {});
+  return readTokenMap(KEYS.deleteTokens);
 }
 
 export function storeDeleteToken(videoId: string, token: string): void {

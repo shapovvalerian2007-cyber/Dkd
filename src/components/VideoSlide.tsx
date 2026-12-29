@@ -18,6 +18,7 @@ import {
   formatRelativeTime,
   getNicknameColor,
   getNicknameInitials,
+  isSafeMediaUrl,
 } from '../utils/format';
 
 interface HeartBurst {
@@ -310,8 +311,8 @@ export const VideoSlide: React.FC<VideoSlideProps> = ({
         >
           <video
             ref={videoRef}
-            src={video.videoUrl}
-            poster={video.posterUrl ?? undefined}
+            src={isSafeMediaUrl(video.videoUrl) ? video.videoUrl : undefined}
+            poster={isSafeMediaUrl(video.posterUrl) ? video.posterUrl ?? undefined : undefined}
             playsInline
             loop
             muted={isMuted}

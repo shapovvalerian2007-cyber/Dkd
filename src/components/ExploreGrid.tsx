@@ -15,6 +15,7 @@ import {
   formatRelativeTime,
   getNicknameColor,
   getNicknameInitials,
+  isSafeMediaUrl,
 } from '../utils/format';
 
 interface ExploreGridProps {
@@ -336,14 +337,14 @@ export const ExploreGrid: React.FC<ExploreGridProps> = ({
                   className="relative aspect-[9/16] w-full overflow-hidden bg-[#0E0E11] text-left cursor-pointer"
                   style={{ backgroundColor: video.aspectColor }}
                 >
-                  {video.posterUrl ? (
+                  {isSafeMediaUrl(video.posterUrl) && video.posterUrl ? (
                     <img
                       src={video.posterUrl}
                       alt={`Видео @${video.nickname}`}
                       referrerPolicy="no-referrer"
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
-                  ) : (
+                  ) : isSafeMediaUrl(video.videoUrl) ? (
                     <video
                       src={video.videoUrl}
                       muted
@@ -351,7 +352,7 @@ export const ExploreGrid: React.FC<ExploreGridProps> = ({
                       preload="metadata"
                       className="h-full w-full object-cover"
                     />
-                  )}
+                  ) : null}
 
                   {/* Scrim */}
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent p-3 pt-12">
