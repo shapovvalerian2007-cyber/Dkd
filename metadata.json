@@ -1,0 +1,6 @@
+{
+  "name": "Кадр",
+  "description": "Вертикальные видео без регистрации — просто подпиши ролик своим ником и делись с лентой.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
